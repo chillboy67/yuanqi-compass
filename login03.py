@@ -25,7 +25,7 @@ class MedicalLoginUI(QWidget):
         # 创建用于存储设置的对象
         self.settings = QSettings("HealthApp", "Login")
 
-        self.setWindowTitle("智能医疗健康系统")
+        self.setWindowTitle("元气罗盘")
         self.setGeometry(100, 100, 800, 500)
         self.setWindowFlags(Qt.FramelessWindowHint)  # 无边框
         self.setStyleSheet("background-color: white; border-radius: 20px;")  # 白色背景
@@ -45,7 +45,7 @@ class MedicalLoginUI(QWidget):
         title_bar = QHBoxLayout()
         title_bar.setContentsMargins(5, 5, 5, 5)
 
-        title_placeholder = QLabel("智能医疗健康系统")
+        title_placeholder = QLabel(self.windowTitle())
         title_placeholder.setFont(QFont("Arial", 12, QFont.Weight.Bold))
         title_placeholder.setStyleSheet("color: #333;")
         title_placeholder.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
@@ -379,7 +379,7 @@ class MedicalLoginUI(QWidget):
         UserService.update_last_login(username)
         self.save_credentials(username)
 
-        QMessageBox.information(self, "登录成功", "欢迎使用智能医疗健康系统！")
+        QMessageBox.information(self, "登录成功", "欢迎使用元气罗盘！")
         if self.main_window:
             # 处理传入的是类还是实例的情况
             if isinstance(self.main_window, type):

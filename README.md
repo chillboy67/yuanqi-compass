@@ -1,4 +1,4 @@
-# Intelligent Health Management Design System
+# Yuanqi Compass — AI Health Assessment & Personalized Exercise Plans
 English | [中文](README.cn.md)
 
 An intelligent health management application built on Python and PySide6 (Qt 6), integrating AI large language models to provide users with personalized health assessment and exercise prescription services.
