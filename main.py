@@ -49,7 +49,7 @@ def main():
 
     # 创建并显示登录窗口
     window = MedicalLoginUI(MainWindow)
-    window.setWindowTitle("Yuanqi Compass")
+    window.setWindowTitle("健康管理系统")
     window.resize(800, 600)
     window.show()
 

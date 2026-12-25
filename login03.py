@@ -26,7 +26,7 @@ class MedicalLoginUI(QWidget):
         # 创建用于存储设置的对象
         self.settings = QSettings("HealthApp", "Login")
 
-        self.setWindowTitle("Yuanqi Compass")
+        self.setWindowTitle("智能医疗健康系统")
         self.setGeometry(100, 100, 800, 500)
         self.setWindowFlags(Qt.FramelessWindowHint)  # 无边框
 
@@ -46,7 +46,7 @@ class MedicalLoginUI(QWidget):
         title_bar = QHBoxLayout()
         title_bar.setContentsMargins(5, 5, 5, 5)
 
-        title_placeholder = QLabel("Yuanqi Compass")
+        title_placeholder = QLabel("智能医疗健康系统")
         title_placeholder.setFont(QFont("Arial", 12, QFont.Weight.Bold))
         self.title_placeholder = title_placeholder
         title_placeholder.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
@@ -424,7 +424,7 @@ class MedicalLoginUI(QWidget):
         UserService.update_last_login(username)
         self.save_credentials(username)
 
-        QMessageBox.information(self, "登录成功", "欢迎使用 Yuanqi Compass！")
+        QMessageBox.information(self, "登录成功", "欢迎使用智能医疗健康系统！")
         if self.main_window:
             # 处理传入的是类还是实例的情况
             if isinstance(self.main_window, type):
