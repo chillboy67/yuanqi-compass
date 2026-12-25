@@ -1,7 +1,7 @@
-# 智能健康管理设计系统
+# Yuanqi Compass
 [English](README.md) | 中文
 
-一个基于 Python 和 PySide6（Qt 6）构建的智能健康管理应用，集成了AI大语言模型，为用户提供个性化的健康评估和运动处方服务。
+一个基于 Python 和 PySide6（Qt 6）构建的 Yuanqi Compass 应用，集成了AI大语言模型，为用户提供个性化的健康评估和运动处方服务。
 
 ## 功能特点
 
