@@ -28,6 +28,7 @@ An intelligent health management application built on Python and PySide6 (Qt 6),
 
 ### 🎨 Interface Features
 - Material-style UI (qt-material)
+- Theme switcher: follow system / light / dark, preference remembered
 - AI output is streamed: the report appears as it is generated and can be stopped at any time
 - Reports rendered from Markdown, with section navigation, printing and PDF export
 

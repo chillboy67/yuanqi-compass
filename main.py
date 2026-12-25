@@ -2,11 +2,11 @@ import logging
 import sys
 
 from PySide6.QtCore import QTimer
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtWidgets import QApplication
-from qt_material import apply_stylesheet
 
 import config
+import theme
 from db_utils import init_db
 from login03 import MedicalLoginUI
 from main_window import MainWindow
@@ -39,8 +39,13 @@ def main():
     app = QApplication(sys.argv)
     app.setWindowIcon(QIcon(str(config.APP_ICON)))
 
-    # 应用 Material 主题样式
-    apply_stylesheet(app, theme="default_light.xml")
+    # 应用 Material 主题（跟随设备 / 浅色 / 深色）
+    theme.apply_theme(app)
+    # 跟随设备模式下，系统切换深浅色时自动更新
+    style_hints = QGuiApplication.styleHints()
+    if hasattr(style_hints, "colorSchemeChanged"):
+        style_hints.colorSchemeChanged.connect(
+            lambda *_: theme.apply_theme(app) if theme.load_preference() == "system" else None)
 
     # 创建并显示登录窗口
     window = MedicalLoginUI(MainWindow)

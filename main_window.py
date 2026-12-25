@@ -11,6 +11,7 @@ from llm_utils import stream_health_assessment, stream_sport_prescription
 from prompts import (BASIC_FIELDS, CLINICAL_FIELDS, build_health_prompt,
                      build_sport_prompt, check_consistency, format_number,
                      parse_field)
+import theme
 from record_service import RecordService, record_to_data
 from report_page import DISCLAIMER
 from sport_page import SportPrescriptionPage
@@ -29,13 +30,15 @@ class MainWindow(QWidget):
 
         main_layout = QVBoxLayout(self)
 
-        # 顶部：历史数据相关操作（需要登录）
+        # 顶部：主题切换与历史数据相关操作（需要登录）
         if username:
             top_layout = QHBoxLayout()
+            theme_button = theme.create_theme_button(self)
             load_button = QPushButton("载入上次数据")
             load_button.clicked.connect(self.load_last_record)
             history_button = QPushButton("历史记录与趋势")
             history_button.clicked.connect(self.open_history)
+            top_layout.addWidget(theme_button)
             top_layout.addWidget(load_button)
             top_layout.addStretch()
             top_layout.addWidget(history_button)

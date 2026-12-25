@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 )
 
 import config
+import theme
 from user_service import MIN_PASSWORD_LENGTH, UserService
 
 logger = logging.getLogger(__name__)
@@ -28,12 +29,12 @@ class MedicalLoginUI(QWidget):
         self.setWindowTitle("智能医疗健康系统")
         self.setGeometry(100, 100, 800, 500)
         self.setWindowFlags(Qt.FramelessWindowHint)  # 无边框
-        self.setStyleSheet("background-color: white; border-radius: 20px;")  # 白色背景
 
         self.old_pos = None  # 记录鼠标拖动位置
         self.saved_token = None  # “记住密码”保存的登录令牌
         self.main_window_instance = None
         self.initUI()
+        self.refresh_theme_styles()  # 按当前主题套用登录窗口的自定义样式
 
         # 加载保存的凭据
         self.load_saved_credentials()
@@ -47,7 +48,7 @@ class MedicalLoginUI(QWidget):
 
         title_placeholder = QLabel("智能医疗健康系统")
         title_placeholder.setFont(QFont("Arial", 12, QFont.Weight.Bold))
-        title_placeholder.setStyleSheet("color: #333;")
+        self.title_placeholder = title_placeholder
         title_placeholder.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
 
         self.minimize_button = QPushButton("—")
@@ -71,8 +72,12 @@ class MedicalLoginUI(QWidget):
         """)
         self.close_button.clicked.connect(self.close)
 
+        self.theme_button = theme.create_theme_button(self)
+        self.theme_button.setFixedHeight(30)
+
         title_bar.addWidget(title_placeholder)
         title_bar.addStretch()
+        title_bar.addWidget(self.theme_button)
         title_bar.addWidget(self.minimize_button)
         title_bar.addWidget(self.close_button)
 
@@ -81,16 +86,17 @@ class MedicalLoginUI(QWidget):
         main_layout.setContentsMargins(10, 10, 10, 10)
 
         # 左侧图片区域 - 图片不存在时显示提示文字
-        left_frame = QLabel(self)
+        self.left_frame = QLabel(self)
+        left_frame = self.left_frame
         left_frame.setFixedSize(400, 480)
         left_frame.setAlignment(Qt.AlignCenter)
         pixmap = QPixmap(str(config.LOGIN_IMAGE))
+        self._login_image_missing = pixmap.isNull()
         if not pixmap.isNull():
             left_frame.setPixmap(pixmap.scaled(380, 460, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         else:
             logger.warning("未找到登录图片：%s", config.LOGIN_IMAGE)
             left_frame.setText("图片未找到")
-            left_frame.setStyleSheet("background-color: #f0f0f0; color: #666;")
 
         # 右侧登录/注册框
         self.stacked_widget = QStackedWidget(self)
@@ -159,39 +165,19 @@ class MedicalLoginUI(QWidget):
 
         # 记住密码选项
         self.remember_me = QCheckBox("记住密码")
-        self.remember_me.setStyleSheet("""
-            QCheckBox {
-                spacing: 8px;
-                font-size: 12px;
-            }
-            QCheckBox::indicator {
-                width: 18px;
-                height: 18px;
-                border: 2px solid #B0BEC5;
-                border-radius: 4px;
-                background-color: white;
-            }
-            QCheckBox::indicator:checked {
-                background-color: #0277BD;
-                border-color: #0277BD;
-                image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"><path fill="white" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>');
-            }
-            QCheckBox::indicator:hover {
-                border: 2px solid #0277BD;
-            }
-        """)
         layout.addWidget(self.remember_me)
 
         # 按钮
         login_btn = QPushButton("登录")
         login_btn.setFont(QFont("Arial", 12, QFont.Weight.Bold))
+        self.login_btn = login_btn
         login_btn.setStyleSheet(self.button_style())
         login_btn.clicked.connect(self.check_credentials)
         layout.addWidget(login_btn)
 
         register_btn = QPushButton("没有账号？注册")
         register_btn.setFont(QFont("Arial", 10))
-        register_btn.setStyleSheet("background: none; color: #0277BD; border: none;")
+        self.register_link = register_btn
         register_btn.clicked.connect(self.show_register_page)
         layout.addWidget(register_btn)
 
@@ -257,12 +243,13 @@ class MedicalLoginUI(QWidget):
 
         # 按钮
         register_btn = QPushButton("注册")
+        self.register_submit_btn = register_btn
         register_btn.setStyleSheet(self.button_style())
         register_btn.clicked.connect(self.register_user)
         layout.addWidget(register_btn)
 
         back_btn = QPushButton("返回登录")
-        back_btn.setStyleSheet("background: none; color: #0277BD; border: none;")
+        self.back_link = back_btn
         back_btn.clicked.connect(self.show_login_page)
         layout.addWidget(back_btn)
 
@@ -309,49 +296,107 @@ class MedicalLoginUI(QWidget):
 
     def input_style(self):
         """ 圆角输入框样式 """
-        return """
-            QLineEdit {
+        p = theme.login_palette()
+        return f"""
+            QLineEdit {{
                 padding: 10px;
                 border-radius: 8px;
-                border: 2px solid #B0BEC5;
+                border: 2px solid {p['input_border']};
                 font-size: 14px;
-                color: #333333;
-                background-color: #FFFFFF;
-            }
-            QLineEdit:focus {
-                border: 2px solid #0277BD;
-            }
+                color: {p['input_text']};
+                background-color: {p['input_bg']};
+            }}
+            QLineEdit:focus {{
+                border: 2px solid {p['accent']};
+            }}
         """
 
     def button_style(self):
         """ 圆角按钮样式 """
-        return """
-            QPushButton {
-                background-color: #0277BD;
+        p = theme.login_palette()
+        return f"""
+            QPushButton {{
+                background-color: {p['button_bg']};
                 color: white;
                 padding: 12px;
                 border-radius: 8px;
                 font-size: 14px;
-            }
-            QPushButton:hover {
-                background-color: #01579B;
-            }
+            }}
+            QPushButton:hover {{
+                background-color: {p['button_hover']};
+            }}
         """
 
     def title_button_style(self):
         """ 自定义标题栏按钮样式 """
-        return """
-            QPushButton {
-                background-color: #0277BD;
+        p = theme.login_palette()
+        return f"""
+            QPushButton {{
+                background-color: {p['title_button_bg']};
                 color: white;
                 border: none;
                 font-size: 16px;
                 border-radius: 15px;
-            }
-            QPushButton:hover {
-                background-color: #01579B;
-            }
+            }}
+            QPushButton:hover {{
+                background-color: {p['title_button_hover']};
+            }}
         """
+
+    def checkbox_style(self):
+        """ 记住密码复选框样式 """
+        p = theme.login_palette()
+        return f"""
+            QCheckBox {{
+                spacing: 8px;
+                font-size: 12px;
+            }}
+            QCheckBox::indicator {{
+                width: 18px;
+                height: 18px;
+                border: 2px solid {p['checkbox_border']};
+                border-radius: 4px;
+                background-color: {p['checkbox_bg']};
+            }}
+            QCheckBox::indicator:checked {{
+                background-color: {p['checkbox_accent']};
+                border-color: {p['checkbox_accent']};
+                image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"><path fill="white" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>');
+            }}
+            QCheckBox::indicator:hover {{
+                border: 2px solid {p['checkbox_accent']};
+            }}
+        """
+
+    def refresh_theme_styles(self):
+        """按当前主题刷新登录窗口的自定义样式（其余控件由 qt-material 自动适配）"""
+        p = theme.login_palette()
+        self.setStyleSheet(f"background-color: {p['window_bg']}; border-radius: 20px;")
+        self.title_placeholder.setStyleSheet(f"color: {p['title_text']};")
+        self.theme_button.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {p['title_button_bg']};
+                color: white;
+                border: none;
+                font-size: 13px;
+                padding: 0 12px;
+                border-radius: 15px;
+            }}
+            QPushButton:hover {{
+                background-color: {p['title_button_hover']};
+            }}
+        """)
+        if self._login_image_missing:
+            self.left_frame.setStyleSheet(
+                f"background-color: {p['side_bg']}; color: {p['side_text']};")
+        for line_edit in (self.username_input, self.password_input, self.reg_username_input,
+                          self.email_input, self.reg_password_input, self.reg_confirm_input):
+            line_edit.setStyleSheet(self.input_style())
+        self.remember_me.setStyleSheet(self.checkbox_style())
+        self.login_btn.setStyleSheet(self.button_style())
+        self.register_submit_btn.setStyleSheet(self.button_style())
+        for link in (self.register_link, self.back_link):
+            link.setStyleSheet(f"background: none; color: {p['accent']}; border: none;")
 
     def check_credentials(self):
         """ 检查登录凭据 """
